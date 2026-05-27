@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Attendance Panel</title>
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<h1>ADMIN ATTENDANCE DASHBOARD</h1>
+
+<div class="box">
+  <input id="name" placeholder="Name">
+  <button onclick="capture()">Capture Photo</button>
+  <button onclick="add()">Add User</button>
+</div>
+
+<video id="video" autoplay></video>
+<canvas id="canvas"></canvas>
+
+<table>
+<thead>
+<tr>
+<th>Name</th>
+<th>Photo</th>
+<th>Check In</th>
+<th>Check Out</th>
+<th>Actions</th>
+</tr>
+</thead>
+
+<tbody id="table"></tbody>
+</table>
+
+<script src="app.js"></script>
+
+</body>
+</html>

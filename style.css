@@ -1,0 +1,44 @@
+body{
+    font-family:Arial;
+    background:#0f172a;
+    color:white;
+    text-align:center;
+}
+
+.box{
+    margin:20px;
+}
+
+input{
+    padding:10px;
+}
+
+button{
+    padding:10px;
+    margin:5px;
+    background:#22c55e;
+    border:none;
+    color:white;
+    cursor:pointer;
+}
+
+table{
+    width:100%;
+    margin-top:20px;
+    border-collapse:collapse;
+}
+
+th,td{
+    border:1px solid #334155;
+    padding:10px;
+}
+
+img{
+    width:70px;
+    border-radius:10px;
+}
+
+video{
+    width:200px;
+    border-radius:10px;
+}
