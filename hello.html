@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced USSD Simulator</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, sans-serif;
+}
+
+body{
+    background:#0f172a;
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.phone{
+    width:370px;
+    background:#111827;
+    border-radius:30px;
+    padding:20px;
+    box-shadow:0 0 40px rgba(0,0,0,0.6);
+}
+
+.top{
+    color:white;
+    text-align:center;
+    margin-bottom:15px;
+}
+
+.dial{
+    display:flex;
+    gap:10px;
+    margin-bottom:15px;
+}
+
+.dial input{
+    flex:1;
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    font-size:18px;
+    outline:none;
+}
+
+.dial button{
+    padding:15px;
+    border:none;
+    border-radius:10px;
+    background:#22c55e;
+    color:white;
+    cursor:pointer;
+    font-size:18px;
+}
+
+.screen{
+    background:black;
+    color:#00ff88;
+    border-radius:15px;
+    padding:15px;
+    min-height:350px;
+    white-space:pre-line;
+    overflow:auto;
+}
+
+.menu-input{
+    margin-top:15px;
+    display:none;
+}
+
+.menu-input input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    margin-bottom:10px;
+}
+
+.buttons{
+    display:flex;
+    gap:10px;
+}
+
+.buttons button{
+    flex:1;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background:#2563eb;
+    color:white;
+    cursor:pointer;
+}
+
+.buttons button:hover{
+    opacity:0.9;
+}
+
+</style>
+</head>
+<body>
+
+<div class="phone">
+
+    <div class="top">
+        <h2>Advanced USSD</h2>
+    </div>
+
+    <div class="dial">
+        <input type="text" id="ussdCode" placeholder="Dial *182#">
+        <button onclick="startUSSD()">Dial</button>
+    </div>
+
+    <div class="screen" id="screen">
+Dial *182# to start
+    </div>
+
+    <div class="menu-input" id="menuBox">
+
+        <input type="text" id="userInput" placeholder="Enter option">
+
+        <div class="buttons">
+            <button onclick="sendOption()">Send</button>
+            <button onclick="goBack()">Back</button>
+            <button onclick="resetUSSD()">Cancel</button>
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+let currentText = '';
+
+function startUSSD(){
+
+    let code = document.getElementById('ussdCode').value;
+
+    if(code === '*182#'){
+
+        document.getElementById('menuBox').style.display = 'block';
+
+        currentText = '';
+
+        showMenu('');
+
+    }else{
+
+        document.getElementById('screen').innerText =
+        'Invalid USSD Code';
+
+    }
+
+}
+
+function showMenu(text){
+
+    let response = '';
+
+    // MAIN MENU
+    if(text === ''){
+
+        response = `MTN Rwanda
+
+1. Check Balance
+2. Buy Internet
+3. Send Money
+4. Airtime
+5. Contact Service
+6. Exit`;
+
+    }
+
+    // BALANCE
+    else if(text === '1'){
+
+        response = `Balance
+
+You have:
+15,000 RWF`;
+
+    }
+
+    // INTERNET
+    else if(text === '2'){
+
+        response = `Internet Packages
+
+1. 1GB - 500RWF
+2. 5GB - 2000RWF
+3. Unlimited`;
+
+    }
+
+    else if(text === '2*1'){
+
+        response = `Success
+
+1GB Activated`;
+
+    }
+
+    else if(text === '2*2'){
+
+        response = `Success
+
+5GB Activated`;
+
+    }
+
+    else if(text === '2*3'){
+
+        response = `Unlimited Package Activated`;
+
+    }
+
+    // SEND MONEY
+    else if(text === '3'){
+
+        response = `Send Money
+
+Enter phone number`;
+
+    }
+
+    else if(text.startsWith('3*') &&
+            text.split('*').length === 2){
+
+        response = `Enter amount`;
+
+    }
+
+    else if(text.split('*')[0] === '3' &&
+            text.split('*').length === 3){
+
+        let data = text.split('*');
+
+        let number = data[1];
+        let amount = data[2];
+
+        response =
+        `Transaction Successful
+
+Sent ${amount} RWF
+to ${number}`;
+
+    }
+
+    // AIRTIME
+    else if(text === '4'){
+
+        response = `Airtime
+
+1. Self
+2. Other Number`;
+
+    }
+
+    else if(text === '4*1'){
+
+        response = `Enter Airtime Amount`;
+
+    }
+
+    else if(text === '4*2'){
+
+        response = `Enter Receiver Number`;
+
+    }
+
+    // CONTACT SERVICE
+    else if(text === '5'){
+
+        response = `Customer Service
+
+1. Call Support
+2. WhatsApp
+3. Email
+4. Website`;
+
+    }
+
+    else if(text === '5*1'){
+
+        response = `Call: 100`;
+
+    }
+
+    else if(text === '5*2'){
+
+        response = `WhatsApp:
++250788000000`;
+
+    }
+
+    else if(text === '5*3'){
+
+        response = `support@mtn.rw`;
+
+    }
+
+    else if(text === '5*4'){
+
+        response = `www.mtn.rw`;
+
+    }
+
+    // EXIT
+    else if(text === '6'){
+
+        response = `Thank you`;
+
+    }
+
+    else{
+
+        response = `Invalid Option`;
+
+    }
+
+    document.getElementById('screen').innerText = response;
+
+}
+
+function sendOption(){
+
+    let input = document.getElementById('userInput').value;
+
+    if(input === '') return;
+
+    if(currentText === ''){
+
+        currentText = input;
+
+    }else{
+
+        currentText += '*' + input;
+
+    }
+
+    showMenu(currentText);
+
+    document.getElementById('userInput').value = '';
+
+}
+
+function goBack(){
+
+    let arr = currentText.split('*');
+
+    arr.pop();
+
+    currentText = arr.join('*');
+
+    showMenu(currentText);
+
+}
+
+function resetUSSD(){
+
+    currentText = '';
+
+    document.getElementById('screen').innerText =
+    'Session Cancelled';
+
+    document.getElementById('menuBox').style.display =
+    'none';
+
+    document.getElementById('ussdCode').value = '';
+
+}
+
+</script>
+
+</body>
+</html>
