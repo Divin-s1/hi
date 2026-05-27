@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Advanced USSD Service System</title>
+
+<script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial;
+    background:#0b1220;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    height:100vh;
+}
+
+.container{
+    width:430px;
+    background:#111827;
+    padding:20px;
+    border-radius:20px;
+    color:white;
+    box-shadow:0 0 40px black;
+}
+
+h2{
+    text-align:center;
+    color:#22c55e;
+}
+
+.screen{
+    background:black;
+    color:#00ff88;
+    padding:12px;
+    border-radius:10px;
+    min-height:200px;
+    white-space:pre-line;
+    margin-top:10px;
+}
+
+input, textarea{
+    width:100%;
+    padding:10px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+button{
+    width:100%;
+    margin-top:10px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:15px;
+}
+
+.green{background:#22c55e;color:white;}
+.blue{background:#2563eb;color:white;}
+.orange{background:#f59e0b;color:white;}
+
+#qrBox{
+    margin-top:10px;
+    background:white;
+    padding:10px;
+    border-radius:10px;
+    display:none;
+    text-align:center;
+}
+
+.logBox{
+    margin-top:10px;
+    background:#0f172a;
+    padding:10px;
+    border-radius:10px;
+    max-height:120px;
+    overflow:auto;
+    font-size:12px;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>📡 MTN USSD Service (*182#)</h2>
+
+<div class="screen" id="screen">Dial *182# to start service</div>
+
+<input id="name" placeholder="Your Name">
+<input id="phone" placeholder="Phone Number">
+<textarea id="request" placeholder="Describe your service request"></textarea>
+
+<button class="green" onclick="startUSSD()">Start USSD (*182#)</button>
+<button class="blue" onclick="sendService()">Send Service Request</button>
+<button class="orange" onclick="generateQR()">Generate QR Code</button>
+<button class="orange" onclick="printPage()">Print</button>
+
+<div id="qrBox"></div>
+
+<div class="logBox" id="logBox"></div>
+
+</div>
+
+<script>
+
+let sessionActive = false;
+
+let requests = []; // fake database
+
+function startUSSD(){
+
+    sessionActive = true;
+
+    document.getElementById('screen').innerText =
+`MTN Rwanda USSD Service
+
+1. Check Balance
+2. Buy Internet
+3. Send Money
+4. Customer Service
+5. Exit`;
+
+}
+
+function sendService(){
+
+    let name = document.getElementById('name').value;
+    let phone = document.getElementById('phone').value;
+    let request = document.getElementById('request').value;
+
+    if(!sessionActive){
+        alert("Start USSD first (*182#)");
+        return;
+    }
+
+    if(name=="" || phone=="" || request==""){
+        alert("Fill all fields");
+        return;
+    }
+
+    let data = {
+        name,
+        phone,
+        request,
+        time: new Date().toLocaleString(),
+        status: "Pending"
+    };
+
+    requests.push(data);
+
+    document.getElementById('screen').innerText =
+`✔ Service Request Sent
+
+Name: ${name}
+Phone: ${phone}
+Request: ${request}
+
+Status: Pending...
+
+We will contact you soon.`;
+
+    showLogs();
+
+}
+
+function generateQR(){
+
+    let last = requests[requests.length - 1];
+
+    if(!last){
+        alert("No request found");
+        return;
+    }
+
+    let qrData =
+`USSD SERVICE
+
+Name: ${last.name}
+Phone: ${last.phone}
+Request: ${last.request}
+Status: ${last.status}
+Time: ${last.time}`;
+
+    let box = document.getElementById('qrBox');
+    box.style.display = "block";
+    box.innerHTML = "";
+
+    QRCode.toCanvas(document.createElement("canvas"), qrData, function(err, canvas){
+        box.appendChild(canvas);
+    });
+
+}
+
+function printPage(){
+    window.print();
+}
+
+function showLogs(){
+
+    let logBox = document.getElementById('logBox');
+
+    logBox.innerHTML = "<b>Requests Log:</b><br>";
+
+    requests.forEach((r,i)=>{
+
+        logBox.innerHTML +=
+`<br>${i+1}. ${r.name} - ${r.phone}
+→ ${r.request}
+Status: ${r.status}<br>`;
+
+    });
+
+}
+
+</script>
+
+</body>
+</html>
